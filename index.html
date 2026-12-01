@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECOPOINT - Waste Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:Arial,sans-serif;
+  background:#080d0b;color:#f1f5f2;
+  padding-bottom:30px
+}
+header{
+  padding:25px 20px;
+  background:linear-gradient(135deg,#14291d,#0b1510);
+  border-bottom:1px solid #294b32
+}
+.logo{color:#7dff8a;font-size:25px;font-weight:bold}
+header p{color:#9aafa0;font-size:13px;margin-top:6px}
+.container{padding:20px;max-width:650px;margin:auto}
+.card{
+  background:#121c16;border:1px solid #253c2c;
+  border-radius:16px;padding:18px;margin-bottom:16px
+}
+.label{color:#9bb0a0;font-size:13px}
+.points{font-size:38px;color:#7dff8a;font-weight:bold;margin:10px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#1a2a20;padding:15px;border-radius:12px}
+.stat strong{display:block;font-size:23px;margin-top:8px}
+h3{margin-bottom:15px;color:#b7ffc0}
+input,select{
+  width:100%;padding:13px;margin:7px 0 13px;
+  background:#0b130e;color:white;
+  border:1px solid #35543c;border-radius:9px
+}
+button{
+  background:#7dff8a;color:#07100a;
+  border:0;padding:13px;border-radius:9px;
+  font-weight:bold;cursor:pointer;width:100%
+}
+button:active{opacity:.7}
+.progress{
+  height:10px;background:#29382d;
+  border-radius:20px;overflow:hidden;margin-top:12px
+}
+.bar{height:100%;background:#7dff8a;width:0%}
+.item{
+  display:flex;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid #29382d;
+  font-size:14px
+}
+.small{color:#9aafa0;font-size:12px}
+.challenge{padding:12px;background:#1a2a20;border-radius:10px;margin-top:9px}
+footer{
+  text-align:center;color:#8da292;
+  font-size:12px;padding:25px;
+  line-height:1.8;border-top:1px solid #253c2c
+}
+.author{color:#7dff8a;font-weight:bold}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">♻ ECOPOINT</div>
+  <p>Smart Waste Management & Green Lifestyle</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <div class="label">TOTAL ECO POINTS</div>
+    <div class="points" id="points">0 XP</div>
+    <div class="small">Kumpulkan poin dari setiap sampah yang dikelola!</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="label">Total Sampah</span>
+      <strong id="total">0 kg</strong>
+    </div>
+    <div class="stat">
+      <span class="label">Aktivitas</span>
+      <strong id="activities">0</strong>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3>＋ Catat Sampah</h3>
+
+    <label class="small">Jenis sampah</label>
+    <select id="type">
+      <option value="Organik">Organik</option>
+      <option value="Anorganik">Anorganik</option>
+      <option value="Daur Ulang">Daur Ulang</option>
+    </select>
+
+    <label class="small">Berat (kg)</label>
+    <input type="number" id="weight" placeholder="Contoh: 0.5" min="0.01" step="0.01">
+
+    <button onclick="addWaste()">SIMPAN AKTIVITAS</button>
+  </div>
+
+  <div class="card">
+    <h3>📊 Statistik Pengelolaan</h3>
+    <div class="item">
+      <span>Organik</span><strong id="organic">0 kg</strong>
+    </div>
+    <div class="item">
+      <span>Anorganik</span><strong id="anorganic">0 kg</strong>
+    </div>
+    <div class="item">
+      <span>Daur Ulang</span><strong id="recycle">0 kg</strong>
+    </div>
+    <p class="small" style="margin-top:15px">Target pengelolaan: 5 kg</p>
+    <div class="progress">
+      <div class="bar" id="bar"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>🏆 Eco Challenge</h3>
+    <div class="challenge">
+      <strong>Plastic Fighter</strong>
+      <p class="small">Kurangi penggunaan plastik sekali pakai.</p>
+    </div>
+    <div class="challenge">
+      <strong>Green Warrior</strong>
+      <p class="small">Pisahkan sampah organik dan anorganik.</p>
+    </div>
+    <div class="challenge">
+      <strong>Recycle Master</strong>
+      <p class="small">Manfaatkan sampah menjadi barang berguna.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>📋 Riwayat Aktivitas</h3>
+    <div id="history" class="small">Belum ada aktivitas.</div>
+  </div>
+
+</div>
+
+<footer>
+  ECOPOINT © 2026<br>
+  Small Action, Big Impact.
+  <br><br>
+  Dibuat oleh:<br>
+  <span class="author">Kenzo Ibrahim Zazuli</span>
+  <br>
+  9 Pioneer 1
+</footer>
+
+<script>
+let data = [];
+let points = 0;
+
+function addWaste(){
+  const type = document.getElementById("type").value;
+  const weight = Number(document.getElementById("weight").value);
+
+  if(!weight || weight <= 0){
+    alert("Masukkan berat sampah yang valid!");
+    return;
+  }
+
+  const xp = Math.round(weight * 100);
+
+  data.push({
+    type,
+    weight,
+    xp,
+    date:new Date().toLocaleDateString("id-ID")
+  });
+
+  points += xp;
+  update();
+
+  document.getElementById("weight").value = "";
+}
+
+function update(){
+  const total = data.reduce((a,b)=>a+b.weight,0);
+
+  document.getElementById("points").textContent=points+" XP";
+  document.getElementById("total").textContent=total.toFixed(2)+" kg";
+  document.getElementById("activities").textContent=data.length;
+
+  const sum = type => data
+    .filter(x=>x.type===type)
+    .reduce((a,b)=>a+b.weight,0);
+
+  document.getElementById("organic").textContent=sum("Organik").toFixed(2)+" kg";
+  document.getElementById("anorganic").textContent=sum("Anorganik").toFixed(2)+" kg";
+  document.getElementById("recycle").textContent=sum("Daur Ulang").toFixed(2)+" kg";
+
+  document.getElementById("bar").style.width=
+    Math.min(total/5*100,100)+"%";
+
+  document.getElementById("history").innerHTML=
+    data.slice().reverse().map(x=>
+      `<div class="item">
+        <span>${x.type}<br><small>${x.date}</small></span>
+        <strong>${x.weight} kg</strong>
+      </div>`
+    ).join("") || "Belum ada aktivitas.";
+}
+</script>
+
+</body>
+</html>
